@@ -91,6 +91,7 @@
 
   /* ---------- 客户端卡片 ---------- */
   var clNodes = [];
+  $('cl-box').innerHTML = '';
   CLIENTS.forEach(function (c, idx) {
     var el = document.createElement('article');
     el.className = 'dl reveal' + (c.top ? ' top' : '');
@@ -143,12 +144,13 @@
     if (!state.q) return true;
     return (node.getAttribute('data-search') || '').indexOf(state.q) >= 0;
   }
-  function matchesQuick(c) {
-    if (state.quick === 'all') return true;
-    if (state.quick === 'free') return !!(c.free && c.open);
-    if (state.quick === 'newproto') return isNewProto(c);
-    return (c.platforms || []).indexOf(state.quick) >= 0;
+  function matchesQuickId(c, id) {
+    if (id === 'all') return true;
+    if (id === 'free') return !!(c.free && c.open);
+    if (id === 'newproto') return isNewProto(c);
+    return (c.platforms || []).indexOf(id) >= 0;
   }
+  function matchesQuick(c) { return matchesQuickId(c, state.quick); }
 
   function applyClients() {
     var shown = [];
@@ -179,7 +181,7 @@
 
   /* ---------- 平台 / 内核筛选 ---------- */
   $('quick').innerHTML = QUICK.map(function (f) {
-    var n = f.id === 'all' ? CLIENTS.length : CLIENTS.filter(function (c) { return matchesQuick(c); }).length;
+    var n = CLIENTS.filter(function (c) { return matchesQuickId(c, f.id); }).length;
     return '<button class="chip' + (f.id === state.quick ? ' on' : '') + '" type="button" data-f="' + esc(f.id) + '">' +
       esc(f.label) + '<u>' + n + '</u></button>';
   }).join('');
